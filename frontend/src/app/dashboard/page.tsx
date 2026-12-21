@@ -203,16 +203,33 @@ export default function DashboardPage() {
     return true;
   });
 
-  const tabs: { key: Tab; label: string; count: number; newLink: string }[] = [
-    { key: 'vaults', label: 'Vaults', count: filteredVaults.length, newLink: '/vault/new' },
-    { key: 'streams', label: 'Streams', count: filteredStreams.length, newLink: '/stream/new' },
-    { key: 'dca', label: 'DCA', count: filteredDcas.length, newLink: '/dca/new' },
+  const tabs: { key: Tab; label: string; count: number; newLink: string; newLabel: string }[] = [
+    { key: 'vaults', label: 'Vaults', count: filteredVaults.length, newLink: '/vault/new', newLabel: t.dashboard.newVault },
+    { key: 'streams', label: 'Streams', count: filteredStreams.length, newLink: '/stream/new', newLabel: t.dashboard.newStream },
+    { key: 'dca', label: 'DCA', count: filteredDcas.length, newLink: '/dca/new', newLabel: t.dashboard.newDca },
   ];
+  // One heading and one primary "New" action per view, both localized.
+  const activeTab = tabs.find((item) => item.key === tab) ?? tabs[0];
 
   return (
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-heading font-bold text-text-primary">{t.dashboard.title}</h1>
+        <div>
+          <h1 className="text-2xl font-heading font-bold text-text-primary">{t.dashboard.title}</h1>
+          {lastUpdated && (
+            <div className="flex items-center gap-2 mt-1 text-xs text-text-muted">
+              <span>Updated: {lastUpdated.toLocaleTimeString()}</span>
+              {isStale && <span className="text-accent-orange font-medium">(stale)</span>}
+              <button
+                onClick={fetchData}
+                className="text-accent-blue hover:underline ml-1 cursor-pointer"
+                title="Refresh dashboard"
+              >
+                Refresh
+              </button>
+            </div>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center border border-border rounded-lg p-0.5 bg-bg-card text-xs">
             <button
@@ -241,10 +258,10 @@ export default function DashboardPage() {
             </button>
           </div>
           <Link
-            href={tabs.find((t) => t.key === tab)?.newLink || '/vault/new'}
+            href={activeTab.newLink}
             className="px-4 py-2 rounded-lg bg-accent-blue text-white text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
           >
-            New {tab === 'vaults' ? 'Vault' : tab === 'streams' ? 'Stream' : 'DCA'}
+            {activeTab.newLabel}
           </Link>
           <button
             onClick={downloadSchedulesCsv}
@@ -253,28 +270,6 @@ export default function DashboardPage() {
             Export CSV
           </button>
         </div>
-        <div>
-          <h1 className="text-2xl font-heading font-bold text-text-primary">Dashboard</h1>
-          {lastUpdated && (
-            <div className="flex items-center gap-2 mt-1 text-xs text-text-muted">
-              <span>Updated: {lastUpdated.toLocaleTimeString()}</span>
-              {isStale && <span className="text-accent-orange font-medium">(stale)</span>}
-              <button
-                onClick={fetchData}
-                className="text-accent-blue hover:underline ml-1 cursor-pointer"
-                title="Refresh dashboard"
-              >
-                Refresh
-              </button>
-            </div>
-          )}
-        </div>
-        <Link
-          href={tabs.find(t => t.key === tab)?.newLink || '/vault/new'}
-          className="px-4 py-2 rounded-lg bg-accent-blue text-white text-sm font-medium hover:opacity-90 transition-opacity"
-        >
-          New {tab === 'vaults' ? 'Vault' : tab === 'streams' ? 'Stream' : 'DCA'}
-        </Link>
       </div>
 
       <div className="flex gap-1 border-b border-border mb-6">
