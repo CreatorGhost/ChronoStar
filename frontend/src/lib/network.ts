@@ -1,9 +1,21 @@
 export const DEFAULT_SECONDS_PER_LEDGER = 5;
 
-export const SECONDS_PER_LEDGER =
-  typeof process !== "undefined" && process.env?.NEXT_PUBLIC_SECONDS_PER_LEDGER
-    ? Number(process.env.NEXT_PUBLIC_SECONDS_PER_LEDGER) || DEFAULT_SECONDS_PER_LEDGER
-    : DEFAULT_SECONDS_PER_LEDGER;
+/**
+ * Parses a seconds-per-ledger override. Only finite numbers greater than zero are
+ * accepted; anything else (empty, malformed, zero, negative, Infinity) falls back to
+ * DEFAULT_SECONDS_PER_LEDGER so date estimates and poll intervals stay sane.
+ */
+export function parseSecondsPerLedger(raw: string | undefined | null): number {
+  if (raw === undefined || raw === null || raw.trim() === "") {
+    return DEFAULT_SECONDS_PER_LEDGER;
+  }
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0 ? value : DEFAULT_SECONDS_PER_LEDGER;
+}
+
+export const SECONDS_PER_LEDGER = parseSecondsPerLedger(
+  typeof process !== "undefined" ? process.env?.NEXT_PUBLIC_SECONDS_PER_LEDGER : undefined,
+);
 
 export const NETWORK_PASSPHRASE =
   (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE) ||
